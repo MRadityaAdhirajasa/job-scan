@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Job Tracker Dashboard (Vercel + Supabase)
 
-## Getting Started
+Dashboard web mobile-first (+ PWA) untuk mendata hasil scan lowongan harian (`job-scan`), daftar lamaran & channel apply (`job-apply`), dan progress pipeline (dari `Scanned` sampai `Interview` / `Offer`).
 
-First, run the development server:
+## Langkah Setup Cepat (10 Menit)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+### 1. Setup Database & Auth di Supabase
+1. Buat project baru gratis di [Supabase](https://supabase.com/).
+2. Buka **SQL Editor**, copy-paste seluruh isi `supabase/schema.sql`, lalu klik **Run**.
+3. Buka **Authentication -> Users -> Add user**, buat 1 akun dengan email `radityaadhirajasaa@gmail.com` dan password kuat (centang *Auto Confirm User*).
+4. Buka **Authentication -> Sign In / Providers -> Email**, lalu **matikan "Allow new users to sign up"** agar tidak ada orang lain yang bisa mendaftar.
+5. Buka **Project Settings -> API Keys**, catat:
+   - Project URL (`NEXT_PUBLIC_SUPABASE_URL`)
+   - Publishable / Anon key (`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`)
+   - Secret / Service Role key (`SUPABASE_SERVICE_ROLE_KEY`)
+
+### 2. Isi Environment Variables Lokal
+Salin `.env.example` menjadi `.env.local`, lalu buat `AGENT_API_KEY` acak:
+```powershell
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+Masukkan ke `.env.local` (file ini sudah masuk `.gitignore`, jangan pernah di-commit).
+
+### 3. Deploy ke Vercel (Agar Bisa Dibuka di HP)
+1. Push folder `dashboard/` ini sebagai repo GitHub terpisah (folder induk berisi CV tidak ikut ter-push).
+2. Import repo di [Vercel](https://vercel.com/).
+3. Masukkan 4 env vars di **Vercel -> Project Settings -> Environment Variables**:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   - `SUPABASE_SERVICE_ROLE_KEY`
+   - `AGENT_API_KEY`
+4. Deploy. Setelah mendapat URL (mis. `https://bejo-job-tracker.vercel.app`), ubah `DASHBOARD_API_URL` di `.env.local` PC lokal ke URL Vercel tersebut.
+
+### 4. Impor 47 Data Lama dari `job-tracker.md`
+Cek hasil parsing dulu tanpa kirim:
+```powershell
+npm run migrate:dry
+```
+Lalu kirim ke Supabase lewat API:
+```powershell
+npm run migrate:md
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 5. Pasang di Home Screen HP (PWA)
+Buka URL Vercel di Chrome Android atau Safari iOS -> Login 1 kali -> pilih **Add to Home Screen / Tambahkan ke Layar Utama**.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Perintah Penting
+- `npm run dev`: jalankan dashboard lokal di `http://localhost:3000`
+- `npm run build`: verifikasi build produksi Next.js
+- `npm test`: jalankan unit test parser & validasi
+- `npm run migrate:dry`: preview hasil parsing `../job-tracker.md`
+- `npm run migrate:md`: impor semua baris `../job-tracker.md` ke Supabase
+- `npm run sync:md`: sinkronisasi cepat baris baru dari `../job-tracker.md`
