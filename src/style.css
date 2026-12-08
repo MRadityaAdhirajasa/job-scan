@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+html,
+body {
+  background-color: #020617;
+  color: #f1f5f9;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

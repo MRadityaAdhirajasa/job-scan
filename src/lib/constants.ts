@@ -86,6 +86,18 @@ export const ACTIVE_PROGRESS_STATUSES: readonly JobStatus[] = [
   "Accepted",
 ];
 
+export const POST_APPLY_STATUSES = new Set<JobStatus>([
+  "Applied",
+  "Screening",
+  "Assessment",
+  "Interview",
+  "Offer",
+  "Accepted",
+  "Rejected",
+  "Ghosted",
+  "Withdrawn",
+]);
+
 export const STALE_APPLIED_DAYS = 14;
 
 export interface ScoreBreakdown {
@@ -154,9 +166,9 @@ export function normalizeUrl(raw: string): string {
   if (!trimmed) return trimmed;
   try {
     const parsed = new URL(trimmed);
-    // Buang tracking params umum tapi pertahankan query ID penting (mis. ?currentJobId=)
-    const dropParams = ["utm_source", "utm_medium", "utm_campaign", "refId", "trackingId"];
-    dropParams.forEach((p) => parsed.searchParams.delete(p));
+    for (const p of ["utm_source", "utm_medium", "utm_campaign", "refId", "trackingId"]) {
+      parsed.searchParams.delete(p);
+    }
     parsed.hash = "";
     const cleaned = parsed.toString();
     return cleaned.endsWith("/") && parsed.pathname !== "/"
@@ -171,12 +183,18 @@ export function normalizeTitle(raw: string): string {
   return raw.trim().replace(/\s+/g, " ");
 }
 
-export function daysSince(isoOrDate: string | null | undefined, now = new Date()): number | null {
+export function isHttpUrl(url: string): boolean {
+  return url.startsWith("http://") || url.startsWith("https://");
+}
+
+export function daysSince(
+  isoOrDate: string | null | undefined,
+  now = new Date(),
+): number | null {
   if (!isoOrDate) return null;
   const parsed = new Date(isoOrDate);
   if (Number.isNaN(parsed.getTime())) return null;
-  const diffMs = now.getTime() - parsed.getTime();
-  return Math.max(0, Math.floor(diffMs / 86_400_000));
+  return Math.max(0, Math.floor((now.getTime() - parsed.getTime()) / 86_400_000));
 }
 
 export function todayJakartaIso(): string {
